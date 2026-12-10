@@ -1,14 +1,18 @@
 package mate.academy;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.concurrent.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
-
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class AsyncRequestProcessorTest {
 
@@ -16,7 +20,8 @@ public class AsyncRequestProcessorTest {
     public void processRequest_UniqueUserId_ReturnsNewUserData() {
         // given
         String userId = "uniqueUser";
-        AsyncRequestProcessor processor = new AsyncRequestProcessor(Executors.newSingleThreadExecutor());
+        AsyncRequestProcessor processor = new AsyncRequestProcessor(
+                Executors.newSingleThreadExecutor());
 
         // when
         CompletableFuture<UserData> resultFuture = processor.processRequest(userId);
