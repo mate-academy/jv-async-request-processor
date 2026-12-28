@@ -7,27 +7,27 @@ import java.util.concurrent.Executor;
 
 public class AsyncRequestProcessor {
     private final Executor executor;
-    private Map<String, CompletableFuture<UserData>> cache = new ConcurrentHashMap<>();
+    private Map<String, UserData> cache = new ConcurrentHashMap<>();
 
     public AsyncRequestProcessor(Executor executor) {
         this.executor = executor;
     }
 
     public CompletableFuture<UserData> processRequest(String userId) {
-        return cache.computeIfAbsent(userId, id ->
-            CompletableFuture.supplyAsync(() -> {
+        UserData cached = cache.get(userId);
+        if (cached != null) {
+            return CompletableFuture.completedFuture(cached);
+        } else {
+            return CompletableFuture.supplyAsync(() -> {
                 try {
                     Thread.sleep(500);
-                    return new UserData(userId, "Details for " + userId);
+                    UserData user = new UserData(userId, "Details for " + userId);
+                    cache.put(userId, user);
+                    return user;
                 } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
                     throw new RuntimeException("Can't get user's data from DB", e);
                 }
-            }, executor))
-                .whenComplete((res, ex) -> {
-                    if (ex != null) {
-                        cache.remove(userId);
-                    }
-                });
+            }, executor);
+        }
     }
 }
